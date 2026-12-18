@@ -1,0 +1,296 @@
+# AI Game: Project Charter
+
+| | |
+|---|---|
+| **Course** | CMPE-295A Sec 33, Spring 2027 |
+| **Advisor** | Andy Xiao |
+| **Team** | Max Sorin, Trevor O'Neil, Danny Lam, Arash |
+| **PM** | Trevor O'Neil |
+| **Status** | DRAFT v0.1 (2026-12-17) |
+| **Repo** | https://github.com/zicameau/ai-llm-game |
+
+> This is the first doc. It defines what we build, who owns what, and how we measure success.
+> Every other doc (ERD, TDD, Eval Plan, Mini-GDD) spins out of this one. Items marked **[DECIDE]** need team sign-off.
+
+---
+
+## 1. Pitch
+
+A top-down pixel-art RPG in Unity. Every NPC is voiced by a local LLM running on the player's machine.
+NPCs remember the player across sessions. The game database is the source of truth, so NPCs never invent false game state.
+The player travels through 5 towns, earning the trust of each town's NPCs to unlock the next, and faces a final boss in Town 5.
+
+## 2. Research Thesis
+
+From the abstract: a lightweight, auditable memory and state-grounding architecture for local single-machine RPGs.
+It combines episodic interaction recall with authoritative database facts within tight local compute and memory budgets.
+
+**The game is the test harness. The architecture and its evaluation are the deliverable.**
+
+### Success criteria **[DECIDE numbers]**
+
+| Metric | Target | Measured by |
+|---|---|---|
+| Time to first token (TTFT) | < 1.0 s (p95) | Latency logger, target hardware |
+| Full turn latency (NPC line + 3 options) | < [X] s (p95) | Latency logger |
+| Peak VRAM / RAM | < [X] GB / [X] GB | Resource logger |
+| State-grounding faithfulness | ≥ 95% of factual claims match DB | Synthetic benchmark + validator |
+| Episodic recall accuracy | ≥ [X]% across multi-session timelines | Synthetic benchmark |
+| Persona consistency | ≥ [X]/5 rubric score | Rubric grading + playtesters |
+| Player preference | Hybrid > baselines, p < 0.05 | Blind playtest A/B |
+
+### Baselines
+
+0. **Scripted (traditional):** a second build of the game with no LLM. NPCs speak fixed, hand-written lines like a classic RPG. No generated options and no free-text input. Same maps, quests, and NPCs as the main build. Used in the human playtest A/B to measure whether LLM-driven NPCs are preferred over traditional ones.
+1. **Stateless LLM:** no memory, no DB injection.
+2. **Ungrounded full history:** entire transcript stuffed into the prompt.
+3. **Ours:** DB slice + hybrid episodic retrieval + output validation.
+
+Baseline 0 is a separate playable build, selected by a build flag that swaps the dialogue orchestrator for a static script provider. It covers player preference and persona metrics only. Grounding and recall metrics do not apply because it has no generated text. Baselines 1-2 run in the headless harness and in playtests.
+
+## 3. Related Research
+
+### 3.1 Academic work
+
+| Work | Key idea | Relevance to us |
+|---|---|---|
+| Park et al., *Generative Agents: Interactive Simulacra of Human Behavior* (UIST 2023). [arXiv:2304.03442](https://arxiv.org/abs/2304.03442) | Agents keep a memory stream. Retrieval scores each memory by recency, importance, and relevance. Periodic reflection condenses memories into higher-level insights. | Direct basis for our hybrid retrieval (recency + semantic + salience) and periodic summarization. Their setup used a cloud model with no latency budget. We test it locally under one. |
+| Packer et al., *MemGPT: Towards LLMs as Operating Systems* (2023). [arXiv:2310.08560](https://arxiv.org/abs/2310.08560) | Tiered memory. The model pages information between a small working context and external storage. | Informs how we size the prompt slice and what stays out of context. |
+| Lewis et al., *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks* (NeurIPS 2020). [arXiv:2005.11401](https://arxiv.org/abs/2005.11401) | Ground generation in retrieved documents instead of parametric memory alone. | Our DB slice injection is RAG over authoritative game state rather than documents. |
+
+**[TODO]** Add work on persona consistency, hallucination and faithfulness evaluation, and grammar-constrained decoding before the final report.
+
+### 3.2 Game mods and products
+
+| Project | Game | How it works | What we take from it |
+|---|---|---|---|
+| [Mantella](https://leidtier.github.io/MantellaDocs) (Art From The Machine) | Skyrim, Fallout 4 | Speech-to-text, LLM (cloud API by default), text-to-speech. Early memory: the LLM summarizes each conversation on exit and feeds the summary into later prompts. NPCs can take actions (follow, attack, forgive) from conversation. | Closest prior work. Summary-on-exit memory is a natural baseline. Reported issues with stuck or missing responses, especially in group conversations, are the latency problem we target. |
+| enRAGE (nicklovin99, Nexus Mods) | Red Dead Redemption 2 | Script-based (ScriptHookRDR2DotNet). Every NPC gets a name, temperament, traits, backstory, and relationships. Grudges escalate. NPCs remember the player and reappear. No public indication of a runtime LLM. AI tools were used to help write the code. | Shows that structured, deterministic NPC memory alone creates strong player engagement. This is our DB layer without the LLM. |
+| [Bannerlord.ChatGPT](https://www.nexusmods.com/mountandblade2bannerlord/mods/6514) | Mount & Blade II: Bannerlord | Free-form conversation with villagers, companions, and lords. Supports both the OpenAI API and a local LLM. | Precedent for our local-by-default design with bring-your-own-AI as an option. |
+| AI Valley (DualityOfSoul) | Stardew Valley | ChatGPT API extends NPC conversations into long free-form dialogue. | Shows the cozy-RPG fit. Recurring API cost is the drawback that motivates local inference. |
+
+### 3.3 Positioning
+
+| Capability | Scripted RPGs | enRAGE | Mantella | Generative Agents | **Ours** |
+|---|---|---|---|---|---|
+| Authoritative structured state | Yes | Yes | Partial | No | **Yes** |
+| LLM-generated dialogue | No | No | Yes | Yes | **Yes** |
+| Scored episodic retrieval | No | No | Summary only | Yes | **Yes** |
+| Validation of LLM-proposed state changes | N/A | N/A | Limited | No | **Yes** |
+| Runs fully local within a latency budget | Yes | Yes | Optional | No | **Yes** |
+| Quantitative grounding and recall evaluation | No | No | No | Partial | **Yes** |
+
+**Gap:** no prior system combines authoritative game state, scored episodic memory, and validated state updates in a local model under a real-time latency budget, with a quantitative evaluation. That gap is our contribution.
+
+**[DECIDE]** Add a Mantella-style summary-only memory as an additional baseline between Baselines 1 and 2.
+
+## 4. Pillars
+
+1. **NPCs remember you.** Every conversation builds on a persistent relationship history.
+2. **The database is the truth.** The LLM reads state and proposes changes. Only the validator writes.
+3. **Local by default.** The shipped game runs fully offline. Cloud models are an opt-in player choice (stretch), never required.
+4. **Choices matter.** Dialogue options shift relationships, and relationships gate progression.
+
+## 5. Anti-Pillars (Out of Scope)
+
+- No multiplayer.
+- No automatic cloud API fallback. The game never silently calls a cloud model. Bring-your-own-AI (stretch) is an explicit player setting.
+- No free-form world editing by the LLM.
+- No voice acting.
+- No custom art pipeline. One consistent licensed or free pixel asset pack.
+
+## 6. Scope
+
+### Must ship (MVP vertical slice)
+
+- Town 1, fully playable: map, [4-6] NPCs with soul.md files, 2-3 stateful quests, gate to Town 2.
+- Character creation: 4 classes + skill point allocation.
+- Fallout-style dialogue loop (see 7.3) with the free-text 4th option.
+- SQLite relationship and world state DB.
+- Hybrid episodic memory with summarization.
+- Headless benchmark harness + LLM baselines 1-2.
+- Scripted baseline build (Baseline 0) for Town 1, with fixed dialogue for every NPC.
+- Latency, VRAM, and RAM logging.
+- CI pipeline with automated tests.
+
+### Stretch (unlocked by milestone)
+
+- Towns 2-4.
+- Town 5 + final boss.
+- Gifting / inventory-driven dialogue.
+- Bring-your-own-AI: player supplies their own API key for a cloud provider (Anthropic Claude, OpenAI, etc.) and selects it in settings. Requires a provider abstraction in the LLM runtime (local, Claude, OpenAI) behind the same JSON contract. Opt-in only. Keys stored locally, never committed or logged. All benchmark and eval numbers stay local-only.
+
+### Cut
+
+- Combat beyond what the boss encounter needs. **[DECIDE]**
+- Save slots beyond one. **[DECIDE]**
+
+## 7. Core Gameplay
+
+### 7.1 Story arc **[DECIDE]**
+
+5 towns in sequence. Each town has a gatekeeper condition (relationship thresholds and/or quest flags) that unlocks the next. Final boss in Town 5. Main storyline TBD in the Mini-GDD.
+
+### 7.2 Classes and skills
+
+| Class | Fantasy | Dialogue hook |
+|---|---|---|
+| Knight | Honor, protection | Intimidate, oath-based options |
+| Wizard | Knowledge, arcana | Lore checks, magical insight options |
+| Rogue | Cunning, stealth | Deception, bribery options |
+| Bard (proposed) | Charisma, performance | Persuasion, flattery, rumor options |
+
+The player starts with a fixed point pool to spend on stats (e.g., Strength, Intellect, Agility, Charisma, Insight) **[DECIDE stat list]**. Stats unlock extra dialogue options and action checks, similar to Fallout and Skyrim.
+
+### 7.3 Dialogue loop
+
+1. Player starts a conversation with an NPC.
+2. Orchestrator builds the prompt: soul.md persona + DB slice (relationship, quests, inventory, stats) + retrieved episodic memories.
+3. LLM returns structured JSON: NPC line + 3 player options (good / neutral / evil) + proposed state updates.
+4. Player picks an option or types a free-text 4th response.
+5. Validator checks proposed state updates against DB rules. Valid updates commit. Invalid ones are dropped and logged.
+6. Turn is stored as an episodic memory with a salience score.
+
+**[DECIDE]** One combined LLM call per turn (lower latency) vs. two calls (NPC line, then options).
+
+## 8. System Architecture
+
+```
+┌─────────────────────┐
+│   Unity Client      │  movement, clock, UI, quests, character creation
+└─────────┬───────────┘
+          │ dialogue request / response (JSON)
+┌─────────▼───────────┐
+│ Dialogue            │  prompt slice builder, retrieval, validator
+│ Orchestrator        │
+└──┬────────┬──────┬──┘
+   │        │      │
+┌──▼───┐ ┌──▼───┐ ┌▼──────────────┐
+│SQLite│ │ soul │ │ Episodic      │
+│ state│ │ .md  │ │ memory store  │
+│  DB  │ │ files│ │ (+embeddings) │
+└──────┘ └──────┘ └───────────────┘
+          │
+┌─────────▼───────────┐
+│ Local LLM Runtime   │  quantized model, inference server
+└─────────────────────┘
+```
+
+Interfaces to define in the TDD:
+
+- Client ↔ Orchestrator request/response contract.
+- Prompt slice schema.
+- LLM output JSON schema (NPC line, options, state updates).
+- State-update validation rules.
+- Memory retrieval scoring formula (recency + semantic + salience).
+
+**[DECIDE]** Orchestrator language and process model (C# in Unity vs. separate Python service). LLM runtime (llama.cpp, Ollama, LM Studio, other). Embedding model and vector store (e.g., sqlite-vec).
+
+## 9. Target Hardware
+
+Reference machine (Trevor's desktop):
+
+| Component | Spec |
+|---|---|
+| OS | Windows 11 Home |
+| CPU | Intel Core i9-12900 (16C / 24T) |
+| RAM | 128 GB |
+| GPU (discrete) | NVIDIA GeForce RTX 3070, 8 GB VRAM |
+| GPU (integrated) | Intel UHD Graphics 770 (not used for inference) |
+
+All latency and memory numbers are reported against this machine.
+
+### VRAM budget (8 GB)
+
+| Consumer | Budget |
+|---|---|
+| LLM weights (7-8B at Q4_K_M, or 3-4B at Q8) | ~4.5-5 GB |
+| KV cache (4-8K context) | ~0.5-1 GB |
+| Embedding model (small, e.g. ~100-400M params) | ~0.3-0.5 GB, or run on CPU |
+| Unity 2D client + Windows desktop | ~0.5-1 GB |
+| Headroom | ~0.5 GB |
+
+Implications:
+
+- Ceiling is roughly a 7-8B model at 4-bit. Larger models spill to system RAM and miss the TTFT target.
+- Keep prompt slices tight. Context length drives both KV cache size and TTFT.
+- The 128 GB of system RAM covers the CPU fallback and the episodic store, not primary inference.
+
+**[DECIDE]** model family and quantization level. Benchmark 2-3 candidates in week 1.
+
+## 10. Ownership
+
+| Stakeholder | Scope | Owner |
+|---|---|---|
+| 1. Game client & deterministic state loop | Movement, clock, inventory, quests, dialogue UI, character creation | **[TBD]** |
+| 2. Relational state DB, ERD & validation | Authoritative tables, prompt slice builder, state-update validator | **[TBD]** |
+| 3. Local LLM runtime & hybrid episodic memory | Quantized inference, retrieval scoring, summarization | **[TBD]** |
+| 4. Benchmark, baselines, PM, CI/CD & test automation | Synthetic multi-session suite, baselines, latency/VRAM logging, playtest rubric, milestones, CI pipeline | Trevor O'Neil |
+
+### RACI (R = Responsible, A = Accountable, C = Consulted, I = Informed)
+
+| Deliverable | Stakeholder 1 | Stakeholder 2 | Stakeholder 3 | Stakeholder 4 |
+|---|---|---|---|---|
+| Mini-GDD | R/A | C | C | C |
+| ERD & data schema | C | R/A | C | I |
+| TDD / LLM contract | C | C | R/A | C |
+| Eval & benchmark plan | I | C | C | R/A |
+| CI/CD pipeline | C | C | C | R/A |
+| Milestone schedule | C | C | C | R/A |
+
+## 11. Follow-On Documents
+
+| Doc | Path | Owner | Due |
+|---|---|---|---|
+| Mini-GDD (story, towns, NPCs, classes) | `docs/GDD.md` | Stakeholder 1 | [date] |
+| ERD & data schema | `docs/ERD.md` | Stakeholder 2 | [date] |
+| TDD / LLM contract | `docs/TDD.md` | Stakeholder 3 | [date] |
+| Eval & benchmark plan | `docs/EVAL_PLAN.md` | Stakeholder 4 | [date] |
+| soul.md template | `docs/templates/soul.md` | Stakeholders 1 + 3 | [date] |
+
+## 12. Milestones **[DECIDE dates]**
+
+| Week | Milestone | Exit criteria |
+|---|---|---|
+| Pre-semester | Charter signed off | All [DECIDE] items resolved |
+| 1 | Foundations | Repo, CI, ERD v1, LLM JSON contract v1, hardware spec locked |
+| 2-3 | Headless harness | CLI runs scripted multi-day sessions against DB + LLM, logs latency |
+| 4-5 | Greybox Town 1 | Unity client talks to the orchestrator; first timed turn |
+| 6-7 | Memory + validation | Hybrid retrieval and validator live; baselines runnable |
+| 8-9 | Vertical slice | Town 1 fully playable end to end |
+| 10-11 | Benchmark run | Full synthetic suite vs. baselines; first results |
+| 12-13 | Playtests | Human A/B study, rubric grading |
+| 14+ | Stretch + report | Towns 2+ if on track; final report and demo |
+
+## 13. Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| TTFT misses target on reference GPU | Core metric fails | Lock model/quant early; benchmark in week 1 |
+| 8 GB VRAM shared by LLM, embeddings, and Unity | OOM or spill to RAM | Run embeddings on CPU; cap context; log VRAM every turn |
+| Two LLM calls per turn doubles latency | Pacing breaks | Single structured JSON call; stream NPC line first |
+| LLM emits invalid JSON | Turn fails | Grammar-constrained decoding; retry with fallback line |
+| Free-text input corrupts state | Grounding fails | All updates go through the validator |
+| Content scope (5 towns) starves research work | Weak eval | Town 1 first; towns 2-5 are stretch |
+| Scripted baseline needs hand-written dialogue for every NPC | Content load on Stakeholder 1 | Limit Baseline 0 to Town 1; reuse quest flow; short line sets per NPC |
+| Unity ↔ LLM integration friction | Schedule slip | Headless harness lets Stakeholders 2-4 proceed without the client |
+
+## 14. Open Questions
+
+1. ~~GPU and VRAM on the reference machine?~~ Resolved: RTX 3070, 8 GB.
+2. Stakeholder 1-3 owners?
+3. One LLM call per turn or two?
+4. Orchestrator in C# or a Python sidecar?
+5. Main storyline and the 5 town themes?
+6. Final stat list for character creation?
+7. Is combat in scope for the boss, or is the boss resolved through dialogue?
+
+## 15. Sign-Off
+
+| Name | Role | Approved | Date |
+|---|---|---|---|
+| Max Sorin | | ☐ | |
+| Trevor O'Neil | PM | ☐ | |
+| Danny Lam | | ☐ | |
+| Arash | | ☐ | |
+| Andy Xiao | Advisor | ☐ | |
