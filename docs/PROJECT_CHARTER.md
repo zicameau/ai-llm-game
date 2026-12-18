@@ -229,7 +229,24 @@ Implications:
 | 3. Local LLM runtime & hybrid episodic memory | Quantized inference, retrieval scoring, summarization | **[TBD]** |
 | 4. Benchmark, baselines, PM, CI/CD & test automation | Synthetic multi-session suite, baselines, latency/VRAM logging, playtest rubric, milestones, CI pipeline | Trevor O'Neil |
 
-### RACI (R = Responsible, A = Accountable, C = Consulted, I = Informed)
+### 10.1 Assignments to decide
+
+Team: Arash, Danny Lam, Max Sorin, Trevor O'Neil.
+
+Trevor owns Stakeholder 4 (benchmark, baselines, PM, CI/CD, test automation). Everything else is open:
+
+| Decision | Options | Decided |
+|---|---|---|
+| Stakeholder 1 owner (Game client) | Arash / Danny / Max | ☐ |
+| Stakeholder 2 owner (State DB & validation) | Arash / Danny / Max | ☐ |
+| Stakeholder 3 owner (LLM runtime & memory) | Arash / Danny / Max | ☐ |
+| Follow-on doc owners (§11) | Any member | ☐ |
+| Workbook chapter authors (§12.2) | Any member | ☐ |
+| Draft report section authors | Any member | ☐ |
+
+Rule of thumb: each person's design spec, chapters, and docs should line up with their stakeholder area. That keeps the individual specs non-overlapping and makes contributions easy to verify.
+
+### 10.2 RACI (R = Responsible, A = Accountable, C = Consulted, I = Informed)
 
 | Deliverable | Stakeholder 1 | Stakeholder 2 | Stakeholder 3 | Stakeholder 4 |
 |---|---|---|---|---|
@@ -242,21 +259,23 @@ Implications:
 
 ## 11. Follow-On Documents
 
+Owners for every doc, chapter, and stakeholder area are **to be decided by the team**. See §10.1.
+
 | Doc | Path | Owner | Due | Feeds |
 |---|---|---|---|---|
-| Requirements (functional / non-functional, required / optional) | `docs/REQUIREMENTS.md` | Stakeholder 4 | Jan 7 | WB1 Ch. 2, Requirements rubric |
-| Mini-GDD (story, towns, NPCs, classes) | `docs/GDD.md` | Stakeholder 1 | Jan 7 | WB1 Ch. 2 scope |
-| ERD & data schema | `docs/ERD.md` | Stakeholder 2 | Jan 7 | WB1 Ch. 5, WB2 Ch. 6 |
-| TDD / LLM contract | `docs/TDD.md` | Stakeholder 3 | Jan 7 | WB1 Ch. 5, WB2 Ch. 6 |
-| Eval & benchmark plan | `docs/EVAL_PLAN.md` | Stakeholder 4 | Jan 7 | WB1 Ch. 3-4, WB2 Ch. 7 |
-| Responsible AI, privacy & ethics | `docs/RESPONSIBLE_AI.md` | Stakeholder 4 | Jan 10 | WB1 Ch. 2 |
-| Schedule: Gantt + PERT, both semesters | `docs/SCHEDULE.md` + GitHub Projects | Stakeholder 4 | Jan 10 | WB1 + WB2 Schedule rubric |
-| Quick-start / README | `README.md` | Stakeholder 4 | Feb 4 | WB2 Ch. 6 |
-| UML (class + sequence), UI wireframes | `docs/design/` | Stakeholders 1-3 | Feb 4 | WB2 Design rubric |
-| Test plan (requirement-traced) | `docs/TEST_PLAN.md` | Stakeholder 4 | Feb 4 | WB2 Test Plan rubric |
-| Individual Technical Design Specs | `docs/specs/<name>.md` | Each member | Feb 11 | Individual Design Spec |
-| Contribution log | `docs/CONTRIBUTIONS.md` | Stakeholder 4 (all update) | Ongoing | Author Contribution Matrix, Peer Eval |
-| soul.md template | `docs/templates/soul.md` | Stakeholders 1 + 3 | Jan 7 | WB2 Ch. 6 |
+| Requirements (functional / non-functional, required / optional) | `docs/REQUIREMENTS.md` | **[TBD]** | Jan 7 | WB1 Ch. 2, Requirements rubric |
+| Mini-GDD (story, towns, NPCs, classes) | `docs/GDD.md` | **[TBD]** | Jan 7 | WB1 Ch. 2 scope |
+| ERD & data schema | `docs/ERD.md` | **[TBD]** | Jan 7 | WB1 Ch. 5, WB2 Ch. 6 |
+| TDD / LLM contract | `docs/TDD.md` | **[TBD]** | Jan 7 | WB1 Ch. 5, WB2 Ch. 6 |
+| Eval & benchmark plan | `docs/EVAL_PLAN.md` | **[TBD]** | Jan 7 | WB1 Ch. 3-4, WB2 Ch. 7 |
+| Responsible AI, privacy & ethics | `docs/RESPONSIBLE_AI.md` | **[TBD]** | Jan 10 | WB1 Ch. 2 |
+| Schedule: Gantt + PERT, both semesters | `docs/SCHEDULE.md` + GitHub Projects | **[TBD]** | Jan 10 | WB1 + WB2 Schedule rubric |
+| Quick-start / README | `README.md` | **[TBD]** | Feb 4 | WB2 Ch. 6 |
+| UML (class + sequence), UI wireframes | `docs/design/` | **[TBD]** | Feb 4 | WB2 Design rubric |
+| Test plan (requirement-traced) | `docs/TEST_PLAN.md` | **[TBD]** | Feb 4 | WB2 Test Plan rubric |
+| Individual Technical Design Specs | `docs/specs/<name>.md` | **[TBD]** | Feb 11 | Individual Design Spec |
+| Contribution log | `docs/CONTRIBUTIONS.md` | **[TBD]** | Ongoing | Author Contribution Matrix, Peer Eval |
+| soul.md template | `docs/templates/soul.md` | **[TBD]** | Jan 7 | WB2 Ch. 6 |
 
 ## 12. Course Deliverables (CMPE-295A)
 
@@ -276,18 +295,18 @@ The game is built so that every course deliverable falls out of work we are alre
 
 ### 12.2 Workbook chapter map
 
-| Workbook chapter | Source in this repo | Lead author **[DECIDE]** |
+| Workbook chapter | Source in this repo | Lead author |
 |---|---|---|
-| Ch. 1: Problem formulation, literature review, prior-art matrix | Charter §2, §3; expanded literature | All (each covers own area), Stakeholder 4 edits |
-| Ch. 2: Justification, scope / non-goals, Responsible AI, S18-5 no-NDA | Charter §1, §4-6; `REQUIREMENTS.md`; `RESPONSIBLE_AI.md` | Stakeholder 4 |
-| Ch. 3: Baselines and target metrics | Charter §2 baselines; `EVAL_PLAN.md` | Stakeholder 4 |
-| Ch. 4: Dataset / benchmark strategy, dependencies, compute, deliverables | `EVAL_PLAN.md`; Charter §9 | Stakeholders 4 + 3 |
-| Ch. 5: End-to-end architecture and trade-offs | Charter §8; `TDD.md`; `ERD.md` | Stakeholders 3 + 2 |
-| Ch. 6: Algorithm / agent design, API, deployment, quick-start | `TDD.md`; `ERD.md`; `docs/design/`; `README.md` | Stakeholders 2 + 3 |
-| Ch. 7: Testbed, eval protocol, baseline results, error analysis | `EVAL_PLAN.md`; harness results | Stakeholder 4 |
-| Ch. 8: Implementation status, risk register | Commit history, screenshots; Charter §14 | Stakeholder 1 |
-| Ch. 9: 295A milestones, 295B roadmap | Charter §13; `SCHEDULE.md` | Stakeholder 4 |
-| Author Contribution Matrix | Charter §10; `CONTRIBUTIONS.md` | Stakeholder 4 |
+| Ch. 1: Problem formulation, literature review, prior-art matrix | Charter §2, §3; expanded literature | **[TBD]** |
+| Ch. 2: Justification, scope / non-goals, Responsible AI, S18-5 no-NDA | Charter §1, §4-6; `REQUIREMENTS.md`; `RESPONSIBLE_AI.md` | **[TBD]** |
+| Ch. 3: Baselines and target metrics | Charter §2 baselines; `EVAL_PLAN.md` | **[TBD]** |
+| Ch. 4: Dataset / benchmark strategy, dependencies, compute, deliverables | `EVAL_PLAN.md`; Charter §9 | **[TBD]** |
+| Ch. 5: End-to-end architecture and trade-offs | Charter §8; `TDD.md`; `ERD.md` | **[TBD]** |
+| Ch. 6: Algorithm / agent design, API, deployment, quick-start | `TDD.md`; `ERD.md`; `docs/design/`; `README.md` | **[TBD]** |
+| Ch. 7: Testbed, eval protocol, baseline results, error analysis | `EVAL_PLAN.md`; harness results | **[TBD]** |
+| Ch. 8: Implementation status, risk register | Commit history, screenshots; Charter §14 | **[TBD]** |
+| Ch. 9: 295A milestones, 295B roadmap | Charter §13; `SCHEDULE.md` | **[TBD]** |
+| Author Contribution Matrix | Charter §10; `CONTRIBUTIONS.md` | **[TBD]** |
 
 ### 12.3 Individual Design Specs (no overlap)
 
@@ -374,23 +393,22 @@ These are pulled from the grading rubrics. Each one is a hard requirement for th
 ## 15. Open Questions
 
 1. ~~GPU and VRAM on the reference machine?~~ Resolved: RTX 3070, 8 GB.
-2. Stakeholder 1-3 owners?
+2. Stakeholder 1-3 owners, doc owners, and chapter authors? (§10.1)
 3. One LLM call per turn or two?
 4. Orchestrator in C# or a Python sidecar?
 5. Main storyline and the 5 town themes?
 6. Final stat list for character creation?
 7. Is combat in scope for the boss, or is the boss resolved through dialogue?
-8. Workbook chapter authors (§12.2)?
-9. Word template or LaTeX for the draft report?
-10. Do human playtests need SJSU IRB approval?
-11. Remaining 295A deliverables and end date?
+8. Word template or LaTeX for the draft report?
+9. Do human playtests need SJSU IRB approval?
+10. Remaining 295A deliverables and end date?
 
 ## 16. Sign-Off
 
 | Name | Role | Approved | Date |
 |---|---|---|---|
-| Max Sorin | | ☐ | |
+| Max Sorin | [TBD] | ☐ | |
 | Trevor O'Neil | PM | ☐ | |
-| Danny Lam | | ☐ | |
-| Arash | | ☐ | |
+| Danny Lam | [TBD] | ☐ | |
+| Arash | [TBD] | ☐ | |
 | Andy Xiao | Advisor | ☐ | |
