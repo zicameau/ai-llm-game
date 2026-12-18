@@ -58,6 +58,8 @@ Baseline 0 is a separate playable build, selected by a build flag that swaps the
 | Packer et al., *MemGPT: Towards LLMs as Operating Systems* (2023). [arXiv:2310.08560](https://arxiv.org/abs/2310.08560) | Tiered memory. The model pages information between a small working context and external storage. | Informs how we size the prompt slice and what stays out of context. |
 | Lewis et al., *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks* (NeurIPS 2020). [arXiv:2005.11401](https://arxiv.org/abs/2005.11401) | Ground generation in retrieved documents instead of parametric memory alone. | Our DB slice injection is RAG over authoritative game state rather than documents. |
 
+**Rubric note:** references must be almost all peer-reviewed. Target 15-25 peer-reviewed papers for Workbook 1. The mods in 3.2 count as state-of-the-art systems, not primary references.
+
 **[TODO]** Add work on persona consistency, hallucination and faithfulness evaluation, and grammar-constrained decoding before the final report.
 
 ### 3.2 Game mods and products
@@ -240,29 +242,118 @@ Implications:
 
 ## 11. Follow-On Documents
 
-| Doc | Path | Owner | Due |
-|---|---|---|---|
-| Mini-GDD (story, towns, NPCs, classes) | `docs/GDD.md` | Stakeholder 1 | [date] |
-| ERD & data schema | `docs/ERD.md` | Stakeholder 2 | [date] |
-| TDD / LLM contract | `docs/TDD.md` | Stakeholder 3 | [date] |
-| Eval & benchmark plan | `docs/EVAL_PLAN.md` | Stakeholder 4 | [date] |
-| soul.md template | `docs/templates/soul.md` | Stakeholders 1 + 3 | [date] |
+| Doc | Path | Owner | Due | Feeds |
+|---|---|---|---|---|
+| Requirements (functional / non-functional, required / optional) | `docs/REQUIREMENTS.md` | Stakeholder 4 | Jan 7 | WB1 Ch. 2, Requirements rubric |
+| Mini-GDD (story, towns, NPCs, classes) | `docs/GDD.md` | Stakeholder 1 | Jan 7 | WB1 Ch. 2 scope |
+| ERD & data schema | `docs/ERD.md` | Stakeholder 2 | Jan 7 | WB1 Ch. 5, WB2 Ch. 6 |
+| TDD / LLM contract | `docs/TDD.md` | Stakeholder 3 | Jan 7 | WB1 Ch. 5, WB2 Ch. 6 |
+| Eval & benchmark plan | `docs/EVAL_PLAN.md` | Stakeholder 4 | Jan 7 | WB1 Ch. 3-4, WB2 Ch. 7 |
+| Responsible AI, privacy & ethics | `docs/RESPONSIBLE_AI.md` | Stakeholder 4 | Jan 10 | WB1 Ch. 2 |
+| Schedule: Gantt + PERT, both semesters | `docs/SCHEDULE.md` + GitHub Projects | Stakeholder 4 | Jan 10 | WB1 + WB2 Schedule rubric |
+| Quick-start / README | `README.md` | Stakeholder 4 | Feb 4 | WB2 Ch. 6 |
+| UML (class + sequence), UI wireframes | `docs/design/` | Stakeholders 1-3 | Feb 4 | WB2 Design rubric |
+| Test plan (requirement-traced) | `docs/TEST_PLAN.md` | Stakeholder 4 | Feb 4 | WB2 Test Plan rubric |
+| Individual Technical Design Specs | `docs/specs/<name>.md` | Each member | Feb 11 | Individual Design Spec |
+| Contribution log | `docs/CONTRIBUTIONS.md` | Stakeholder 4 (all update) | Ongoing | Author Contribution Matrix, Peer Eval |
+| soul.md template | `docs/templates/soul.md` | Stakeholders 1 + 3 | Jan 7 | WB2 Ch. 6 |
 
-## 12. Milestones **[DECIDE dates]**
+## 12. Course Deliverables (CMPE-295A)
 
-| Week | Milestone | Exit criteria |
+The game is built so that every course deliverable falls out of work we are already doing. Charter sections and follow-on docs map directly onto workbook chapters.
+
+### 12.1 Deliverable calendar
+
+| Due | Deliverable | Type | Graded by | Points | Key build requirement |
+|---|---|---|---|---|---|
+| **Jan 14, 2027** | Workbook 1: Problem Framing, Literature, Data & Architecture (Ch. 1-5 + initial 8-9) | Group | Andy Xiao | 25 | Thin vertical slice (UI to DB) executed. Dev environment on every machine. |
+| **Feb 11, 2027** | Workbook 2: System Design, Early Prototype & Baseline Results (Ch. 6-9 + revise 1-5) | Group | Andy Xiao | 30 | Working prototype beyond the slice. Baseline numbers. Handoff-quality test plan. |
+| **Feb 11, 2027** | Individual Technical Design Specification | Individual | Dr. Kaikai Liu | 25 | Each member's subsystem has depth: diagrams, pseudocode, schemas, tests, early benchmarks. |
+| **Feb 25, 2027** | Draft Project Report: First 2 Chapters | Group | Andy Xiao | 30 | Intro, related work, methodology. Publication quality, IEEE citations. |
+| **Feb 25, 2027** | Individual Contribution & Peer Evaluation | Individual | Dr. Kaikai Liu | 15 | Verifiable commits, PRs, and authored chapters per member. |
+
+**[TODO]** Add remaining 295A deliverables (presentations, final 295A report) and the 295B calendar once posted.
+
+### 12.2 Workbook chapter map
+
+| Workbook chapter | Source in this repo | Lead author **[DECIDE]** |
 |---|---|---|
-| Pre-semester | Charter signed off | All [DECIDE] items resolved |
-| 1 | Foundations | Repo, CI, ERD v1, LLM JSON contract v1, hardware spec locked |
-| 2-3 | Headless harness | CLI runs scripted multi-day sessions against DB + LLM, logs latency |
-| 4-5 | Greybox Town 1 | Unity client talks to the orchestrator; first timed turn |
-| 6-7 | Memory + validation | Hybrid retrieval and validator live; baselines runnable |
-| 8-9 | Vertical slice | Town 1 fully playable end to end |
-| 10-11 | Benchmark run | Full synthetic suite vs. baselines; first results |
-| 12-13 | Playtests | Human A/B study, rubric grading |
-| 14+ | Stretch + report | Towns 2+ if on track; final report and demo |
+| Ch. 1: Problem formulation, literature review, prior-art matrix | Charter §2, §3; expanded literature | All (each covers own area), Stakeholder 4 edits |
+| Ch. 2: Justification, scope / non-goals, Responsible AI, S18-5 no-NDA | Charter §1, §4-6; `REQUIREMENTS.md`; `RESPONSIBLE_AI.md` | Stakeholder 4 |
+| Ch. 3: Baselines and target metrics | Charter §2 baselines; `EVAL_PLAN.md` | Stakeholder 4 |
+| Ch. 4: Dataset / benchmark strategy, dependencies, compute, deliverables | `EVAL_PLAN.md`; Charter §9 | Stakeholders 4 + 3 |
+| Ch. 5: End-to-end architecture and trade-offs | Charter §8; `TDD.md`; `ERD.md` | Stakeholders 3 + 2 |
+| Ch. 6: Algorithm / agent design, API, deployment, quick-start | `TDD.md`; `ERD.md`; `docs/design/`; `README.md` | Stakeholders 2 + 3 |
+| Ch. 7: Testbed, eval protocol, baseline results, error analysis | `EVAL_PLAN.md`; harness results | Stakeholder 4 |
+| Ch. 8: Implementation status, risk register | Commit history, screenshots; Charter §14 | Stakeholder 1 |
+| Ch. 9: 295A milestones, 295B roadmap | Charter §13; `SCHEDULE.md` | Stakeholder 4 |
+| Author Contribution Matrix | Charter §10; `CONTRIBUTIONS.md` | Stakeholder 4 |
 
-## 13. Risks
+### 12.3 Individual Design Specs (no overlap)
+
+Each member writes the spec for their own stakeholder area. The workbook summarizes each subsystem in a paragraph and a diagram. The spec holds the depth. Nothing is copy-pasted between them.
+
+| Member | Subsystem | Spec depth |
+|---|---|---|
+| Stakeholder 1 **[TBD]** | Game client & dialogue UI | Scene/state machine, dialogue UI flow, client-orchestrator API, scripted-baseline build flag, client tests |
+| Stakeholder 2 **[TBD]** | State DB & validation | Full ERD, migration plan, prompt-slice builder algorithm, validation rule set, DB tests |
+| Stakeholder 3 **[TBD]** | LLM runtime & episodic memory | Model/quant selection data, retrieval scoring formula, summarization trigger, prompt templates, inference benchmarks |
+| Trevor O'Neil | Evaluation & benchmarking harness + CI | Synthetic session generator, baseline harness, metric definitions, grounding checker, statistical test design, CI pipeline |
+
+### 12.4 Rubric-driven requirements
+
+These are pulled from the grading rubrics. Each one is a hard requirement for the team.
+
+**Workbook 1 (Jan 14)**
+- **Implementation Plan (all 5 for full marks):** dev environment set up; tools installed for every member; simulation environment (headless harness) available; sample programs run (local LLM + Unity sample); one vertical slice from UI to database executed.
+- **Requirements:** categorized as required / optional and functional / non-functional, with little ambiguity.
+- **References:** almost all peer-reviewed. Game mods and products go in the prior-art matrix as SOTA systems, not as primary references.
+- **State of the art:** cover current research (memory architectures, grounding, small-model inference), not only commercial tools.
+- **Dependencies:** list every dependency that could halt the project (Unity license, model license, GPU, asset pack license, LLM runtime).
+- **Schedule:** Gantt + PERT with dependencies for both semesters, at least 10 items, each assigned to a member.
+- **Architecture:** argue why hybrid grounded memory beats traditional dialogue trees and naive LLM prompting.
+
+**Workbook 2 (Feb 11)**
+- **Design:** UML (class + sequence), UI wireframes, and ER diagram, detailed enough to carry 295B.
+- **Test plan:** traces every requirement to a test. Detailed enough for a separate test team to execute.
+- **Implementation:** features beyond the vertical slice are done (memory, validator, baselines).
+- **Schedule:** updated and detailed enough that a new PM could take over.
+
+**Draft Report (Feb 25)**
+- IEEE citations. LaTeX research template via Overleaf **[DECIDE]**.
+- Written fresh from the workbook. Zero plagiarism (Turnitin).
+- Author Contribution Statement at the end.
+
+**Peer Evaluation (Feb 25)**
+- Every member commits under their own GitHub account.
+- All changes land through PRs with the author's name.
+- `CONTRIBUTIONS.md` is updated weekly with modules, PRs, and chapters authored.
+
+## 13. Milestones
+
+### 13.1 CMPE-295A (Spring 2027)
+
+| Dates | Milestone | Exit criteria | Course gate |
+|---|---|---|---|
+| Dec 17 - Dec 23 | Charter signed off | Owners assigned. [DECIDE] items resolved. | |
+| Dec 24 - Jan 3 | Foundations | Every member has Unity + local LLM running. Repo, CI, ERD v1, JSON contract v1. Model shortlist benchmarked on the RTX 3070. Literature collected. | WB1 Implementation Plan items 1-4 |
+| Jan 4 - Jan 10 | Thin vertical slice | One NPC, one dialogue turn: Unity UI → orchestrator → LLM → validator → SQLite write. Requirements, Responsible AI, and schedule docs drafted. | WB1 Implementation Plan item 5 |
+| Jan 11 - Jan 14 | **Workbook 1 submitted** | Ch. 1-5 + initial 8-9 complete. Reviewed by Andy Xiao. | **WB1 (Jan 14)** |
+| Jan 15 - Jan 28 | Headless harness + baselines | CLI runs scripted multi-day sessions. Baselines 0-2 produce numbers. Latency/VRAM logging live. | WB2 Ch. 7 |
+| Jan 29 - Feb 4 | Memory + validation v1 | Hybrid retrieval and validator running. UML, wireframes, test plan, README done. | WB2 Ch. 6 |
+| Feb 5 - Feb 11 | **Workbook 2 + Design Specs submitted** | Early prototype results and error analysis. Each member's spec complete. | **WB2, Design Spec (Feb 11)** |
+| Feb 12 - Feb 25 | **Draft Report + Peer Eval submitted** | Intro, related work, methodology in IEEE format. | **Draft Report, Peer Eval (Feb 25)** |
+| Feb 26 - end of 295A | Town 1 vertical slice | Town 1 playable end to end. Full synthetic benchmark vs. baselines. Pilot playtest. | 295A final deliverables **[TBD]** |
+
+### 13.2 CMPE-295B (Fall 2027, coarse)
+
+| Phase | Milestone |
+|---|---|
+| Early | Human A/B playtest study (pending human-subjects review, see §14) |
+| Mid | Stretch content: Towns 2+, bring-your-own-AI |
+| Late | Final report, expo demo, results write-up |
+
+## 14. Risks
 
 | Risk | Impact | Mitigation |
 |---|---|---|
@@ -273,9 +364,14 @@ Implications:
 | Free-text input corrupts state | Grounding fails | All updates go through the validator |
 | Content scope (5 towns) starves research work | Weak eval | Town 1 first; towns 2-5 are stretch |
 | Scripted baseline needs hand-written dialogue for every NPC | Content load on Stakeholder 1 | Limit Baseline 0 to Town 1; reuse quest flow; short line sets per NPC |
+| Vertical slice (UI to DB) not done by Jan 14 | Lose WB1 Implementation Plan points | Thinnest possible slice: one NPC, one turn, hardcoded scene |
+| Holiday break overlaps Foundations phase | Schedule slip before WB1 | Agree availability now; async standups over break |
+| Human playtests require human-subjects (IRB) review | A/B study blocked or delayed | Ask Andy Xiao early; submit to SJSU IRB in 295A if needed |
+| References skew to mods and websites | Lose literature and reference points | Peer-reviewed sources first; mods only in the prior-art matrix |
+| Uneven commit history | Weak peer-eval evidence | Own GitHub accounts, PR-only workflow, weekly `CONTRIBUTIONS.md` |
 | Unity ↔ LLM integration friction | Schedule slip | Headless harness lets Stakeholders 2-4 proceed without the client |
 
-## 14. Open Questions
+## 15. Open Questions
 
 1. ~~GPU and VRAM on the reference machine?~~ Resolved: RTX 3070, 8 GB.
 2. Stakeholder 1-3 owners?
@@ -284,8 +380,12 @@ Implications:
 5. Main storyline and the 5 town themes?
 6. Final stat list for character creation?
 7. Is combat in scope for the boss, or is the boss resolved through dialogue?
+8. Workbook chapter authors (§12.2)?
+9. Word template or LaTeX for the draft report?
+10. Do human playtests need SJSU IRB approval?
+11. Remaining 295A deliverables and end date?
 
-## 15. Sign-Off
+## 16. Sign-Off
 
 | Name | Role | Approved | Date |
 |---|---|---|---|
